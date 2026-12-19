@@ -21,11 +21,20 @@ class Evervault {
 
     private $caFilename = '/evervault-ca.pem';
 
+    private $curve;
+
+    /**
+     * @param array $options Supported options:
+     *   - `curve`: the curve to encrypt with, `'P-384'` or `'P-256'`. The default is `'P-384'`.
+     */
     function __construct($appId, $apiKey, $options = []) {
         $this->appUuid = $appId;
         $this->apiKey = $apiKey;
 
         EvervaultUtils::validateAppUuidAndApiKey($this->appUuid, $this->apiKey);
+
+        $this->curve = isset($options['curve']) ? $options['curve'] : EvervaultCrypto::DEFAULT_CURVE;
+        EvervaultCrypto::validateCurve($this->curve);
 
         $this->outboundRelayUrl = getenv('EV_TUNNEL_HOSTNAME') ? getenv('EV_TUNNEL_HOSTNAME') : 'https://relay.evervault.com:443';
         $this->outboundRelayCaUrl = getenv('EV_CERT_HOSTNAME') ? getenv('EV_CERT_HOSTNAME') : 'https://ca.evervault.com';
@@ -54,9 +63,7 @@ class Evervault {
             if (!$this->appKeys) {
                 $this->appKeys = $this->httpClient->getAppEcdhKey();
             }
-            $this->cryptoClient = new EvervaultCrypto(
-                $this->appKeys->appEcdhP256Key
-            );
+            $this->cryptoClient = EvervaultCrypto::fromAppKeys($this->appKeys, $this->curve);
         }
     }
 

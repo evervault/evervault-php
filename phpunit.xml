@@ -13,6 +13,9 @@
          failOnWarning="true"
          >
     <testsuites>
+        <testsuite name="Unit">
+            <directory>tests/Evervault/Unit</directory>
+        </testsuite>
         <testsuite name="EndToEnd">
             <directory>tests/Evervault/EndToEnd</directory>
         </testsuite>
