@@ -65,7 +65,8 @@ class EvervaultHttp {
         );
 
         return (object) [
-            "appEcdhP256Key" => $appKeys->ecdhP256Key,
+            "appEcdhP256Key" => isset($appKeys->ecdhP256Key) ? $appKeys->ecdhP256Key : null,
+            "appEcdhP384Key" => isset($appKeys->ecdhP384Key) ? $appKeys->ecdhP384Key : null,
             "appId" => isset($appKeys->appUuid) ? $appKeys->appUuid : $appKeys->teamUuid
         ];
     }
